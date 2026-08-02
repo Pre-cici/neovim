@@ -232,6 +232,11 @@ return {
       animate = { enabled = false },
       bottom = {
         {
+          ft = "OverseerOutput",
+          size = { height = 10 },
+          title = "Task Output",
+        },
+        {
           ft = "snacks_terminal",
           filter = function(buf)
             return not terminal_utils.snacks_terminal_cmd_contains(buf, "opencode attach")
@@ -242,6 +247,11 @@ return {
         },
       },
       right = {
+        {
+          ft = "OverseerList",
+          size = { width = 40 },
+          title = "Tasks",
+        },
         {
           ft = "snacks_terminal",
           filter = function(buf)

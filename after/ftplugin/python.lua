@@ -1,37 +1,32 @@
--- after/ftplugin/python.lua
+local function map(lhs, rhs, desc)
+  vim.keymap.set("n", lhs, rhs, { buffer = true, desc = desc })
+end
 
--- Visual: wrap selection with triple quotes (''' ... ''')
-vim.keymap.set("v", "gca", function()
-  -- Start/end of visual selection (linewise)
-  local start_line = vim.fn.line("v")
-  local end_line = vim.fn.line(".")
-  if start_line > end_line then
-    start_line, end_line = end_line, start_line
-  end
+map("<leader>cv", "<cmd>VenvSelect<cr>", "Select VirtualEnv")
 
-  -- Insert closing first (line numbers shift if you insert opening first)
-  vim.api.nvim_buf_set_lines(0, end_line, end_line, false, { "'''" })
-  vim.api.nvim_buf_set_lines(0, start_line - 1, start_line - 1, false, { "'''" })
-end, { buffer = true, desc = "Wrap selection with ''' '''" })
+map("<leader>oo", function()
+  require("utils.python").run_current_file_task()
+end, "Run Python file")
 
--- after/ftplugin/python.lua
+map("<leader>oa", function()
+  vim.ui.input({ prompt = "Arguments: " }, function(input)
+    if input == nil then
+      return
+    end
 
-vim.keymap.set("v", "gcu", function()
-  local start_line = vim.fn.line("v")
-  local end_line = vim.fn.line(".")
-  if start_line > end_line then
-    start_line, end_line = end_line, start_line
-  end
+    local args = require("dap.utils").splitstr(input)
+    require("utils.python").run_current_file_task(args)
+  end)
+end, "Run Python file with arguments")
 
-  -- Remove leading '# ' or '#'
-  for l = start_line, end_line do
-    local line = vim.api.nvim_buf_get_lines(0, l - 1, l, false)[1]
-    line = line:gsub("^%s*#%s?", "")
-    vim.api.nvim_buf_set_lines(0, l - 1, l, false, { line })
-  end
+map("<leader>ot", function()
+  require("utils.python").run_nearest_test_task()
+end, "Run nearest Python test")
 
-  -- Wrap with triple quotes
-  vim.api.nvim_buf_set_lines(0, end_line, end_line, false, { "'''" })
-  vim.api.nvim_buf_set_lines(0, start_line - 1, start_line - 1, false, { "'''" })
-end, { buffer = true, desc = "Convert # comments to ''' block" })
+map("<leader>oT", function()
+  require("utils.python").run_test_file_task()
+end, "Run Python test file")
 
+map("<leader>oA", function()
+  require("utils.python").run_all_tests_task()
+end, "Run all Python tests")

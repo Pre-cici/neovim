@@ -8,7 +8,7 @@ return {
     end,
     keys = {
       {
-        "<leader>mp",
+        "<leader>mP",
         ft = "markdown",
         "<cmd>MarkdownPreviewToggle<cr>",
         desc = "Markdown Preview",
@@ -76,29 +76,7 @@ return {
         },
       },
       checkbox = {
-        unchecked = { icon = "󰄱", highlight = "RenderMarkdownCodeFallback" },
-        checked = { icon = "󰄵", highlight = "RenderMarkdownUnchecked", scope_highlight = "RenderMarkdownUnchecked" },
-        custom = {
-          todo = { raw = "[>]", rendered = "󰦖", highlight = "RenderMarkdownInfo" },
-          canceled = {
-            raw = "[-]",
-            rendered = "󰅚",
-            highlight = "RenderMarkdownUnchecked",
-            scope_highlight = "@text.strike",
-          },
-          important = {
-            raw = "[!]",
-            rendered = "󰀪",
-            highlight = "RenderMarkdownWarn",
-            scope_highlight = "RenderMarkdownWarn",
-          },
-          favorite = {
-            raw = "[~]",
-            rendered = "󰌶",
-            highlight = "RenderMarkdownMath",
-            scope_highlight = "RenderMarkdownMath",
-          },
-        },
+        enabled = false, -- Checkmate owns checkbox states and rendering.
       },
 
       completions = {
@@ -147,12 +125,15 @@ return {
     "HakonHarnes/img-clip.nvim",
     event = "VeryLazy",
     opts = {
-      -- add options here
-      -- or leave it empty to use the default settings
+      default = {
+        drag_and_drop = {
+          enabled = false,
+        },
+      },
     },
     keys = {
       -- suggested keymap
-      { "<leader>p", "<cmd>PasteImage<cr>", desc = "Paste image from system clipboard" },
+      { "<leader>mp", "<cmd>PasteImage<cr>", desc = "Paste image from system clipboard" },
     },
   },
   {

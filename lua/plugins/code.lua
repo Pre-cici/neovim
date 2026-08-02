@@ -15,13 +15,11 @@ return {
       },
       options = {
         notify_user_on_venv_activation = true,
-
         set_environment_variables = true,
         activate_venv_in_terminal = true,
         log_level = "DEBUG",
       },
     },
-    keys = { { "<leader>cv", "<cmd>:VenvSelect<cr>", desc = "Select VirtualEnv", ft = "python" } },
     config = function(_, opts)
       -- local python_utils = require("utils.python")
       -- python_utils.ensure_pythonpath_autocmd()
@@ -36,25 +34,50 @@ return {
 
   {
     "stevearc/overseer.nvim",
+    cmd = {
+      "OverseerQuickAction",
+      "OverseerRun",
+      "OverseerRunCmd",
+      "OverseerShell",
+      "OverseerTaskAction",
+      "OverseerToggle",
+    },
     opts = {
+      output = {
+        preserve_output = true,
+      },
+      actions = {
+        ["show output"] = {
+          desc = "Show task output in the output panel",
+          run = function(task)
+            require("utils.overseer").show_output(task, {
+              output_height = 10,
+              close_key = "q",
+            })
+          end,
+        },
+      },
       task_list = {
         direction = "right",
-        bindings = {
-          ["k"] = "PrevTask",
-          ["j"] = "NextTask",
+        keymaps = {
+          ["k"] = "keymap.prev_task",
+          ["j"] = "keymap.next_task",
+          ["o"] = {
+            "keymap.run_action",
+            opts = { action = "show output" },
+            desc = "Show task output",
+          },
         },
       },
     },
     keys = {
       { "<leader>ow", "<cmd>OverseerToggle<cr>", desc = "Task list" },
       {
-        "<leader>or",
+        "<leader>ol",
         function()
-          local python = require("utils.python")
-          python.run_current_file_task()
+          require("utils.overseer").restart_last()
         end,
-        desc = "Run Python file",
-        ft = "python",
+        desc = "Restart last task",
       },
     },
     config = function(_, opts)
@@ -74,22 +97,27 @@ return {
       lang = "python3",
 
       hooks = {
-        question_enter = {
-          function(question)
+        enter = {
+          function()
+            local leetcode = require("utils.leetcode")
+
             local function map(lhs, command, desc)
               vim.keymap.set("n", lhs, "<cmd>Leet " .. command .. "<cr>", {
-                buffer = question.bufnr,
                 desc = desc,
               })
             end
 
-            map("<localleader>ll", "list", "LeetCode List")
-            map("<localleader>lr", "run", "LeetCode Run")
-            map("<localleader>ls", "submit", "LeetCode Submit")
-            map("<localleader>lc", "console", "LeetCode Console")
-            map("<localleader>lf", "info", "LeetCode Info")
-            map("<localleader>li", "inject", "LeetCode Inject")
+            map("<leader>ll", "list", "LeetCode List")
+            map("<leader>lr", "run", "LeetCode Run")
+            map("<leader>ls", "submit", "LeetCode Submit")
+            map("<leader>lc", "console", "LeetCode Console")
+            map("<leader>lf", "info", "LeetCode Info")
+            map("<leader>li", "inject", "LeetCode Inject")
+            vim.keymap.set("n", "<leader>lm", leetcode.open_menu, { desc = "LeetCode Menu" })
           end,
+        },
+        question_enter = {
+          require("utils.leetcode").keep_single_tab,
         },
       },
 

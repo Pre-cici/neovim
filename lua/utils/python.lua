@@ -37,6 +37,20 @@ local function current_file()
   return vim.api.nvim_buf_get_name(0)
 end
 
+local function saved_current_file()
+  local file = current_file()
+  if file == "" then
+    vim.notify("Save the current Python buffer first", vim.log.levels.WARN)
+    return nil
+  end
+
+  if vim.bo.modified then
+    vim.cmd.write()
+  end
+
+  return file
+end
+
 local function is_test_name(name)
   return name and name:match("^test_")
 end
@@ -107,22 +121,80 @@ end
 --   })
 -- end
 
-function M.run_current_file_task()
-  local file = current_file()
-  if file == "" then
-    return vim.notify("Save the current Python buffer first", vim.log.levels.WARN)
+function M.run_current_file_task(args)
+  local file = saved_current_file()
+  if not file then
+    return
   end
 
   local root = M.project_root(0)
   local pythonpath = vim.env.PYTHONPATH
+  local command_args = { file }
+  vim.list_extend(command_args, args or {})
+
   overseer.run({
     name = string.format("python %s", vim.fn.fnamemodify(file, ":t")),
     cmd = M.active_python(0),
-    args = { file },
+    args = command_args,
     cwd = root,
-    env = { PYTHONPATH = pythonpath and root .. ":" .. pythonpath or root },
+    env = {
+      PYTHONPATH = pythonpath and root .. ":" .. pythonpath or root,
+      PYTHONUNBUFFERED = "1",
+    },
     components = overseer.default_components(),
+  }, {
+    open_output = true,
+    output_height = 10,
+    close_key = "q",
   })
+end
+
+local function run_pytest(args, name)
+  local root = M.project_root(0)
+  local pythonpath = vim.env.PYTHONPATH
+  local command_args = { "-m", "pytest" }
+  vim.list_extend(command_args, args)
+
+  overseer.run({
+    name = name,
+    cmd = M.active_python(0),
+    args = command_args,
+    cwd = root,
+    env = {
+      PYTHONPATH = pythonpath and root .. ":" .. pythonpath or root,
+      PYTHONUNBUFFERED = "1",
+    },
+    components = overseer.default_components(),
+  }, {
+    open_output = true,
+    output_height = 10,
+    close_key = "q",
+  })
+end
+
+function M.run_nearest_test_task()
+  local file = saved_current_file()
+  if not file then
+    return
+  end
+
+  local target = nearest_pytest_target(0)
+  if not target then
+    return vim.notify("No pytest test found above the cursor", vim.log.levels.WARN)
+  end
+
+  run_pytest({ file .. "::" .. target }, "pytest nearest")
+end
+
+function M.run_test_file_task()
+  local file = saved_current_file()
+  if file then
+    run_pytest({ file }, "pytest " .. vim.fn.fnamemodify(file, ":t"))
+  end
+end
+
+function M.run_all_tests_task()
+  run_pytest({}, "pytest all")
 end
 
 return M

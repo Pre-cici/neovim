@@ -22,6 +22,7 @@ local schemes = {
           transparency = vim.g.transparent,
         },
         highlight_groups = {
+          Visual = { bg = "highlight_high", inherit = false },
           EndOfBuffer = { fg = "base" },
           NormalFloat = { bg = "none" },
           FloatBorder = { bg = "none" },

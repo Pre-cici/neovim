@@ -1,49 +1,39 @@
-vim.api.nvim_create_autocmd("FileType", {
-  pattern = "markdown",
-  callback = function(args)
-    local opts = { buffer = args.buf, silent = true }
+local function map(lhs, rhs, desc)
+  vim.keymap.set("x", lhs, rhs, { buffer = true, silent = true, desc = desc })
+end
 
-    -- Unordered list
-    vim.keymap.set(
-      "v",
-      "<leader>ml",
-      [[:s/^/- /<CR>:nohlsearch<CR>gv]],
-      vim.tbl_extend("force", opts, { desc = "Markdown: add unordered list (- )" })
-    )
+local function transform_selection(transform)
+  local first = vim.fn.line("'<") - 1
+  local last = vim.fn.line("'>")
+  local lines = vim.api.nvim_buf_get_lines(0, first, last, false)
 
-    -- Ordered list
-    vim.keymap.set(
-      "v",
-      "<leader>mo",
-      [[:s/^/1. /<CR>:nohlsearch<CR>gv]],
-      vim.tbl_extend("force", opts, { desc = "Markdown: add ordered list (1.)" })
-    )
+  for i, line in ipairs(lines) do
+    lines[i] = transform(line)
+  end
 
-    -- Remove "- "
-    vim.keymap.set(
-      "v",
-      "<leader>mL",
-      [[:s/^\s*-\s\+//<CR>:nohlsearch<CR>gv]],
-      vim.tbl_extend("force", opts, { desc = "Markdown: remove unordered list prefix" })
-    )
+  vim.api.nvim_buf_set_lines(0, first, last, false, lines)
+  vim.cmd("normal! gv")
+end
 
-    -- Add unchecked todo prefix for each selected line (keeps indentation)
-    -- It also converts existing bullets/ordered/todo to "- [ ] ".
-    vim.keymap.set("v", "<leader>mt", function()
-      local start_line = vim.fn.line("'<")
-      local end_line = vim.fn.line("'>")
-      local lines = vim.api.nvim_buf_get_lines(0, start_line - 1, end_line, false)
-      for i, line in ipairs(lines) do
-        local indent = line:match("^%s*") or ""
-        local content = line:gsub("^%s*", "")
-        content = content:gsub("^%d+[.)]%s+", "")
-        content = content:gsub("^%(%d+%)%s+", "")
-        content = content:gsub("^[-*+]%s+", "")
-        content = content:gsub("^%[[ xX]%]%s+", "")
-        lines[i] = indent .. "- [ ] " .. content
-      end
-      vim.api.nvim_buf_set_lines(0, start_line - 1, end_line, false, lines)
-    end, vim.tbl_extend("force", opts, { desc = "Markdown: convert selection to TODO (- [ ])" }))
+local function add_list_prefix(prefix)
+  transform_selection(function(line)
+    local indent, content = line:match("^(%s*)(.*)$")
+    return indent .. prefix .. content
+  end)
+end
 
-  end,
-})
+map("<leader>ml", function()
+  add_list_prefix("- ")
+end, "Markdown: convert selection to unordered list")
+
+map("<leader>mo", function()
+  add_list_prefix("1. ")
+end, "Markdown: convert selection to ordered list")
+
+map("<leader>mL", function()
+  transform_selection(function(line)
+    return (line:gsub("^(%s*)[-*+]%s+", "%1", 1))
+  end)
+end, "Markdown: remove unordered list prefix")
+
+map("<leader>mt", "<cmd>Checkmate create<cr>", "Markdown: convert selection to TODO")
