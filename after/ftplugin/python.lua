@@ -2,6 +2,8 @@ local function map(lhs, rhs, desc)
   vim.keymap.set("n", lhs, rhs, { buffer = true, desc = desc })
 end
 
+vim.opt_local.smartindent = false
+
 map("<leader>cv", "<cmd>VenvSelect<cr>", "Select VirtualEnv")
 
 map("<leader>oo", function()

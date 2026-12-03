@@ -12,7 +12,7 @@ vim.g.markdown_recommended_style = 0
 local opt = vim.opt
 
 -- UI / display
-opt.cmdheight = 0 -- Hide command line unless needed.
+opt.cmdheight = 1 -- Hide command line unless needed.
 opt.number = true
 opt.relativenumber = true
 opt.signcolumn = "yes"
