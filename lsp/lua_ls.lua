@@ -22,6 +22,9 @@ return {
       -- Make the server aware of Neovim runtime files
       workspace = {
         checkThirdParty = false,
+        -- 索引上限:打开过的插件文件会作为 library 永久挂进工作区,
+        -- 每次重载都全量重扫,内存只涨不降。限制预加载文件数防止膨胀。
+        maxPreload = 1500,
         library = {
           vim.env.VIMRUNTIME,
           -- Depending on the usage, you might want to add additional paths

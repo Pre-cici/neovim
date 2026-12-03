@@ -7,8 +7,11 @@ local schemes = {
     priority = 1000,
     config = function()
       require("rose-pine").setup({
-        variant = "moon",
+        variant = "auto", -- auto, main, moon, or dawn
         dark_variant = "moon",
+        groups = {
+          h3 = "#b8a3ad", -- Muted rose for third-level headings.
+        },
         dim_inactive_windows = false,
         extend_background_behind_borders = false,
         enable = {
@@ -29,6 +32,7 @@ local schemes = {
           NormalSB = { bg = "none" },
           Pmenu = { bg = "none" },
           BlinkCmpMenuBorder = { bg = "none" },
+          BlinkCmpDoc = { bg = "none" },
           NotifyBackground = { bg = "base" },
           DropBarMenuHoverIcon = { bg = "none", fg = "rose", reverse = false },
           LazyNormal = { bg = "surface", fg = "text" },
@@ -43,11 +47,14 @@ local schemes = {
           DiagnosticVirtualTextOk = { italic = true },
           DiagnosticVirtualTextWarn = { italic = true },
           LspInlayHint = { bg = "none" },
+          CurSearch = { fg = "base", bg = "leaf", inherit = false },
+          Search = { fg = "text", bg = "leaf", blend = 20, inherit = false },
+          SnacksIndentChunk = { fg = "leaf" },
           ["@markup.strong"] = { fg = "love", bold = true },
-          ["@markup.italic"] = { fg = "love", italic = true },
+          ["@markup.italic"] = { fg = "rose", italic = true },
           ["@markup.strikethrough"] = { fg = "muted", strikethrough = true },
-          ["@markup.math"] = { fg = "foam" },
-          ["@markup.quote"] = { fg = "rose" },
+          ["@markup.math"] = { fg = "leaf" },
+          ["@markup.quote"] = { fg = "text" },
           ["@markup.environment"] = { fg = "rose" },
           ["@markup.environment.name"] = { fg = "foam" },
           ["@markup.link"] = { fg = "iris" },
@@ -157,7 +164,7 @@ local schemes = {
     config = function()
       require("tokyonight").setup({
         ---@diagnostic disable-next-line: missing-fields
-        style = "night", -- "storm", "moon", "night", "day"
+        style = "moon", -- "storm", "moon", "night", "day"
       })
       vim.cmd.colorscheme("tokyonight")
     end,

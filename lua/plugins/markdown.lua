@@ -44,6 +44,13 @@ return {
         -- Code(` `)
         map("x", "<C-c>", toggle_visual("c"), opts) -- visual: toggle code
 
+        -- LaTeX ($ $)
+        map("x", "<C-l>", [[:<C-u>lua require("mini.surround").add("visual")<CR>$]], {
+          buffer = bufnr,
+          silent = true,
+          desc = "Wrap selection in LaTeX ($...$)",
+        })
+
         -- 3) 列表：插入上下项 / 切 task / 重算编号
         map({ "n", "i" }, "<M-o>", "<Cmd>MDListItemBelow<CR>", opts)
         map({ "n", "i" }, "<M-O>", "<Cmd>MDListItemAbove<CR>", opts)
@@ -63,6 +70,7 @@ return {
         disable_background = true,
         width = "block",
         style = "language",
+        border = "none",
       },
       heading = {
         sign = false,
@@ -123,7 +131,7 @@ return {
   },
   {
     "HakonHarnes/img-clip.nvim",
-    event = "VeryLazy",
+    ft = "markdown",
     opts = {
       default = {
         drag_and_drop = {
@@ -132,8 +140,24 @@ return {
       },
     },
     keys = {
-      -- suggested keymap
-      { "<leader>mp", "<cmd>PasteImage<cr>", desc = "Paste image from system clipboard" },
+      {
+        "<leader>mp",
+        function()
+          local file_name = vim.fn.input("File name: ")
+          local opts = { prompt_for_file_name = false }
+
+          if file_name ~= "" then
+            if not file_name:lower():match("%.png$") then
+              file_name = file_name .. ".png"
+            end
+            opts.file_name = file_name
+          end
+
+          require("img-clip").paste_image(opts)
+        end,
+        ft = "markdown",
+        desc = "Paste PNG image from system clipboard",
+      },
     },
   },
   {
@@ -164,11 +188,16 @@ return {
       },
       style = {}, -- override defaults
 
-      keys = { -- TODO: Move to the keymappings file.
+      keys = {
         ["<leader>mc"] = {
           rhs = "<cmd>Checkmate toggle<CR>",
           desc = "Markdown - Toggle check",
           modes = { "n", "v" },
+        },
+        ["<leader>mt"] = {
+          rhs = "<cmd>Checkmate create<CR>",
+          desc = "Markdown - Convert selection to TODO",
+          modes = { "v" },
         },
       },
     },

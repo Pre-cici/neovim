@@ -32,6 +32,18 @@ return {
 
       local augroup = vim.api.nvim_create_augroup("TreesitterAutoStart", { clear = true })
 
+      local function start(buf, ft)
+        local lang = vim.treesitter.language.get_lang(ft) or ft
+        local ok = pcall(vim.treesitter.language.add, lang)
+        if ok then
+          pcall(vim.treesitter.start, buf, lang)
+          -- VimTeX uses syntax groups to locate math text objects.
+          if ft == "tex" then
+            vim.bo[buf].syntax = "tex"
+          end
+        end
+      end
+
       vim.api.nvim_create_autocmd("FileType", {
         group = augroup,
         callback = function(args)
@@ -39,14 +51,7 @@ return {
           if not ft or ft == "" then
             return
           end
-
-          local ok_lang, lang = pcall(vim.treesitter.language.get_lang, ft)
-          lang = (ok_lang and lang) or ft
-
-          local ok_add = pcall(vim.treesitter.language.add, lang)
-          if ok_add then
-            pcall(vim.treesitter.start, args.buf, lang)
-          end
+          start(args.buf, ft)
         end,
       })
 
@@ -54,13 +59,7 @@ return {
         if vim.api.nvim_buf_is_loaded(buf) then
           local ft = vim.bo[buf].filetype
           if ft ~= "" then
-            local ok_lang, lang = pcall(vim.treesitter.language.get_lang, ft)
-            lang = (ok_lang and lang) or ft
-
-            local ok_add = pcall(vim.treesitter.language.add, lang)
-            if ok_add then
-              pcall(vim.treesitter.start, buf, lang)
-            end
+            start(buf, ft)
           end
         end
       end
