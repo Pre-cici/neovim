@@ -3,12 +3,8 @@ return {
     "linux-cultist/venv-selector.nvim",
     ft = "python",
     cmd = "VenvSelect",
-    -- dependencies = { "michaelb/sniprun" },
     opts = {
       search = {
-        mamba_envs = {
-          command = "fd '/bin/python$' ~/.local/share/mamba/envs/ --full-path --color never --exclude pkgs",
-        },
         homebrew_python = {
           command = "echo /opt/homebrew/bin/python3",
         },
@@ -21,10 +17,6 @@ return {
       },
     },
     config = function(_, opts)
-      -- local python_utils = require("utils.python")
-      -- python_utils.ensure_pythonpath_autocmd()
-      -- python_utils.prepend_env("PYTHONPATH", python_utils.project_root())
-
       local orig = vim.notify
       require("venv-selector").setup(opts)
       vim.notify = orig

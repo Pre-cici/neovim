@@ -63,6 +63,7 @@ return {
         "ty",
         "ruff",
         "marksman",
+        "texlab",
         "clangd",
         "prettier",
       },

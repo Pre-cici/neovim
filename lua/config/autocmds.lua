@@ -1,7 +1,7 @@
 -- lua/config/autocmds.lua
 
 local function augroup(name)
-  return vim.api.nvim_create_augroup('user_' .. name, { clear = true })
+  return vim.api.nvim_create_augroup("user_" .. name, { clear = true })
 end
 
 -- Use Rime's ASCII mode in Normal mode and in Neovim's built-in terminal.
@@ -22,15 +22,19 @@ if vim.fn.has("mac") == 1 and vim.fn.executable(squirrel) == 1 then
     end
     local request = {}
     pending = request
-    vim.system({ squirrel, "--getascii" }, { text = true, timeout = 750 }, vim.schedule_wrap(function(result)
-      if pending ~= request then
-        return
-      end
-      pending = nil
-      if result.code == 0 and vim.trim(result.stdout or "") == "nascii" and wants_ascii() then
-        vim.system({ squirrel, "--ascii" }, { stdout = false, stderr = false }, function() end)
-      end
-    end))
+    vim.system(
+      { squirrel, "--getascii" },
+      { text = true, timeout = 750 },
+      vim.schedule_wrap(function(result)
+        if pending ~= request then
+          return
+        end
+        pending = nil
+        if result.code == 0 and vim.trim(result.stdout or "") == "nascii" and wants_ascii() then
+          vim.system({ squirrel, "--ascii" }, { stdout = false, stderr = false }, function() end)
+        end
+      end)
+    )
   end
 
   vim.api.nvim_create_autocmd("ModeChanged", {
@@ -57,12 +61,20 @@ if vim.fn.has("mac") == 1 and vim.fn.executable(squirrel) == 1 then
   })
 end
 
--- Reload file if changed outside of Neovim
-vim.api.nvim_create_autocmd({ "FocusGained", "TermClose", "TermLeave" ,"BufEnter"}, {
+-- Reload files changed outside of Neovim (e.g. by OpenCode or git).
+-- BufEnter covers switching buffers, InsertLeave covers leaving insert mode,
+-- and CursorHold re-checks after `updatetime` idle in Normal mode, so edits
+-- to the file on screen appear without switching away. :checktime only
+-- inspects buffers shown in a window; hidden buffers refresh when displayed.
+vim.api.nvim_create_autocmd({ "FocusGained", "BufEnter", "InsertLeave", "CursorHold", "TermClose", "TermLeave" }, {
   group = augroup("checktime"),
   callback = function()
     if vim.bo.buftype ~= "nofile" then
-      vim.cmd("checktime")
+      -- checktime is a no-op while autocommands run (buffer is locked);
+      -- defer it until the event completes, like opencode.nvim's reload does.
+      vim.schedule(function()
+        vim.cmd("checktime")
+      end)
     end
   end,
   desc = "Check if file changed outside of Neovim",

@@ -1,9 +1,4 @@
-local oil_utils = require 'utils.oil'
 local root_utils = require 'utils.root'
-
-function _G.get_oil_winbar()
-  return oil_utils.winbar()
-end
 
 return {
   {
@@ -11,7 +6,7 @@ return {
     event = "VimEnter",
     dependencies = {
       { "nvim-mini/mini.icons", opts = {} },
-      "benomahony/oil-git.nvim",
+      -- "benomahony/oil-git.nvim",
       {
         "JezerM/oil-lsp-diagnostics.nvim",
         opts = {
@@ -22,12 +17,14 @@ return {
     },
     cmd = "Oil",
     keys = {
-      { "<leader>e", ":Oil<CR>" },
+      { "<leader>e", "<cmd>Oil<CR>", desc = "Open Oil file explorer" },
     },
     opts = {
       default_file_explorer = true,
       win_options = {
-        winbar = "%!v:lua.get_oil_winbar()",
+        -- Oil buffers are named `oil://<dir>`; strip the scheme and shorten
+        -- to `~`. `%{}` items evaluate in the drawn window's own context.
+        winbar = "%{fnamemodify(substitute(bufname(''), '^oil://', '', ''), ':~')}",
       },
       -- stylua: ignore
       keymaps = {
@@ -41,14 +38,12 @@ return {
         ['<leader>e'] = 'actions.close',
         ['<leader>r'] = 'actions.refresh',
 
-        ['<leader>y'] = 'actions.yank_entry', -- yank full path
         ['Y'] = 'actions.yank_entry', -- yank full path
 
         ["gp"] = "actions.preview",
         ["<A-p>"] = "actions.preview",
         ["."] = { "actions.toggle_hidden", mode = "n" },
         ["g\\"] = { "actions.toggle_trash", mode = "n" },
-
         ["gc"] = { "actions.open_cwd", mode = "n" },
         ["`"] = { "actions.tcd", mode = "n" }, -- different tab path
         ["~"] = {
@@ -94,9 +89,9 @@ return {
 
   {
     "mikavilpas/yazi.nvim",
-    cmd = { "Yazi", "Yazi cwd", "Yazi toggle" },
+    cmd = "Yazi",
     keys = {
-      { "<leader>y", ":Yazi<CR>" },
+      { "<leader>y", "<cmd>Yazi<CR>", desc = "Open Yazi file manager" },
     },
     opts = {
       open_for_directories = true,
