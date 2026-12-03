@@ -1,5 +1,4 @@
 local keymap = vim.keymap
-local diagnostic_utils = require("utils.diagnostic")
 local root_utils = require("utils.root")
 local terminal_utils = require("utils.terminal")
 
@@ -12,8 +11,8 @@ keymap.set("n", "q", "<nop>", { desc = "Disable macro recording" })
 keymap.set("n", "Q", "q", { desc = "Record macro" })
 
 -- number increment
-vim.keymap.set("n", "+", "<C-a>", { desc = "Increment under cursor", noremap = true })
-vim.keymap.set("n", "-", "<C-x>", { desc = "Decrement under cursor", noremap = true })
+keymap.set("n", "+", "<C-a>", { desc = "Increment under cursor", noremap = true })
+keymap.set("n", "-", "<C-x>", { desc = "Decrement under cursor", noremap = true })
 
 -- better up/down
 keymap.set({ "n", "x" }, "j", "v:count == 0 ? 'gj' : 'j'", { desc = "Down", expr = true, silent = true })
@@ -130,9 +129,22 @@ keymap.set("n", "[q", vim.cmd.cprev, { desc = "Previous Quickfix" })
 keymap.set("n", "]q", vim.cmd.cnext, { desc = "Next Quickfix" })
 
 keymap.set("n", "<leader>cd", vim.diagnostic.open_float, { desc = "Line Diagnostics" })
-keymap.set("n", "]d", diagnostic_utils.goto_factory(true), { desc = "Next Diagnostic" })
-keymap.set("n", "[d", diagnostic_utils.goto_factory(false), { desc = "Prev Diagnostic" })
-keymap.set("n", "]e", diagnostic_utils.goto_factory(true, "ERROR"), { desc = "Next Error" })
-keymap.set("n", "[e", diagnostic_utils.goto_factory(false, "ERROR"), { desc = "Prev Error" })
-keymap.set("n", "]w", diagnostic_utils.goto_factory(true, "WARN"), { desc = "Next Warning" })
-keymap.set("n", "[w", diagnostic_utils.goto_factory(false, "WARN"), { desc = "Prev Warning" })
+
+-- Diagnostic navigation: ]d/[d any severity, ]e/[e errors only, ]w/[w warnings
+-- only. Supports a count (e.g. `3]d`) and opens a float on the jumped-to
+-- diagnostic. `vim.diagnostic` needs no LSP server, so these are plain keymaps.
+local function goto_factory(next, severity)
+  return function()
+    vim.diagnostic.jump({
+      count = (next and 1 or -1) * vim.v.count1,
+      severity = severity and vim.diagnostic.severity[severity] or nil,
+    })
+  end
+end
+
+keymap.set("n", "]d", goto_factory(true), { desc = "Next Diagnostic" })
+keymap.set("n", "[d", goto_factory(false), { desc = "Prev Diagnostic" })
+keymap.set("n", "]e", goto_factory(true, "ERROR"), { desc = "Next Error" })
+keymap.set("n", "[e", goto_factory(false, "ERROR"), { desc = "Prev Error" })
+keymap.set("n", "]w", goto_factory(true, "WARN"), { desc = "Next Warning" })
+keymap.set("n", "[w", goto_factory(false, "WARN"), { desc = "Prev Warning" })
