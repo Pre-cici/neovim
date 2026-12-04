@@ -10,13 +10,22 @@ function M.show_output(task, opts)
     end
 
     if opts.close_key then
-      vim.keymap.set('n', opts.close_key, '<cmd>close<cr>', {
+      vim.keymap.set('n', opts.close_key, function()
+        local ok, edgy = pcall(require, 'edgy')
+        local win = ok and edgy.get_win()
+        if win then
+          win:close()
+        else
+          vim.cmd.close()
+        end
+      end, {
         buffer = bufnr,
         silent = true,
         desc = 'Close task output',
       })
     end
 
+    -- Reuse the output split when changing tasks.
     local winid
     for _, candidate in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
       local win_bufnr = vim.api.nvim_win_get_buf(candidate)
@@ -26,29 +35,35 @@ function M.show_output(task, opts)
       end
     end
 
-    if winid and vim.api.nvim_win_get_buf(winid) ~= bufnr then
-      vim.api.nvim_win_close(winid, true)
-      winid = nil
-    end
-
-    if not winid then
-      local current_win = vim.api.nvim_get_current_win()
-      task:open_output(opts.output_direction or 'horizontal')
-      winid = vim.fn.bufwinid(bufnr)
-      if vim.api.nvim_win_is_valid(current_win) then
-        vim.api.nvim_set_current_win(current_win)
+    local direction = opts.output_direction or 'horizontal'
+    if not winid and direction == 'horizontal' then
+      -- Split only the editing column so opening output doesn't resize the sidebars.
+      for _, candidate in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
+        local buf = vim.api.nvim_win_get_buf(candidate)
+        if vim.bo[buf].buftype == '' and vim.api.nvim_win_get_config(candidate).relative == '' then
+          winid = vim.api.nvim_open_win(bufnr, false, {
+            win = candidate,
+            split = 'below',
+            height = opts.output_height or 10,
+            noautocmd = true,
+          })
+          vim.w[winid].edgy_disable = true
+          vim.wo[winid].winfixheight = true
+          break
+        end
       end
-    else
-      vim.api.nvim_win_call(winid, util.set_term_window_opts)
+    end
+    if not winid then
+      task:open_output(direction)
+      return
     end
 
-    if winid ~= -1 and opts.output_height then
-      vim.api.nvim_win_set_height(winid, opts.output_height)
-      vim.wo[winid].winfixheight = true
-    end
-
-    if winid ~= -1 then
-      util.scroll_to_end(winid)
+    local current_win = vim.api.nvim_get_current_win()
+    vim.api.nvim_win_set_buf(winid, bufnr)
+    vim.api.nvim_win_call(winid, util.set_term_window_opts)
+    util.scroll_to_end(winid)
+    if vim.api.nvim_win_is_valid(current_win) then
+      vim.api.nvim_set_current_win(current_win)
     end
   end)
 end

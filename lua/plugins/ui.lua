@@ -246,12 +246,14 @@ return {
           title = "Terminal",
         },
       },
-      right = {
+      left = {
         {
           ft = "OverseerList",
           size = { width = 40 },
           title = "Tasks",
         },
+      },
+      right = {
         {
           ft = "snacks_terminal",
           filter = function(buf)

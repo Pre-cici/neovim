@@ -39,8 +39,11 @@ return {
         preserve_output = true,
       },
       actions = {
-        ["show output"] = {
+        open = {
           desc = "Show task output in the output panel",
+          condition = function(task)
+            return task:get_bufnr() ~= nil
+          end,
           run = function(task)
             require("utils.overseer").show_output(task, {
               output_height = 10,
@@ -50,13 +53,13 @@ return {
         },
       },
       task_list = {
-        direction = "right",
+        direction = "left",
         keymaps = {
           ["k"] = "keymap.prev_task",
           ["j"] = "keymap.next_task",
           ["o"] = {
             "keymap.run_action",
-            opts = { action = "show output" },
+            opts = { action = "open" },
             desc = "Show task output",
           },
         },

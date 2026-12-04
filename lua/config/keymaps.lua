@@ -54,7 +54,11 @@ keymap.set("n", "<leader>wd", "<C-W>c", { desc = "Delete Window", remap = true }
 
 -- terminal
 keymap.set("n", "<leader>tt", function()
-  Snacks.terminal.toggle()
+  local edgy = package.loaded.edgy
+  if edgy and edgy.get_win() then
+    edgy.goto_main()
+  end
+  Snacks.terminal.toggle(nil, { win = { relative = "win", position = "bottom", b = { edgy_disable = true } } })
 end, { desc = "Toggle Terminal" })
 
 -- tabs
