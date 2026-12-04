@@ -249,17 +249,33 @@ function M.opencode_component()
       name = 'heirline_opencode_server_select',
       callback = function()
         vim.schedule(function()
-          require('opencode.server.discovery')
-            .locally()
-            :next(require('opencode.ui.select_server').select_server)
-            :next(function(server)
-              return server:connect()
-            end)
-            :catch(function(err)
-              if err then
-                vim.notify(err, vim.log.levels.ERROR, { title = 'opencode' })
-              end
-            end)
+          local registrations = require('opencode.server.discovery').registrations()
+          if #registrations == 0 then
+            vim.notify('No OpenCode server found', vim.log.levels.WARN, { title = 'opencode' })
+            return
+          end
+
+          vim.ui.select(registrations, {
+            prompt = 'Select OpenCode server:',
+            format_item = function(registration)
+              return registration.url .. (registration.version and '  (v' .. registration.version .. ')' or '')
+            end,
+          }, function(registration)
+            if not registration then
+              return
+            end
+
+            require('opencode.server')
+              .new(registration.url, { password = registration.password })
+              :next(function(server)
+                return server:connect()
+              end)
+              :catch(function(err)
+                if err then
+                  vim.notify(err, vim.log.levels.ERROR, { title = 'opencode' })
+                end
+              end)
+          end)
         end)
       end,
     },

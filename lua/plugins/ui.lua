@@ -239,7 +239,7 @@ return {
         {
           ft = "snacks_terminal",
           filter = function(buf)
-            return not terminal_utils.snacks_terminal_cmd_contains(buf, "opencode attach")
+            return not terminal_utils.snacks_terminal_cmd_starts_with(buf, "opencode")
               and not terminal_utils.snacks_terminal_cmd_starts_with(buf, "lazygit")
           end,
           size = { height = 0.3 },
@@ -255,7 +255,7 @@ return {
         {
           ft = "snacks_terminal",
           filter = function(buf)
-            return terminal_utils.snacks_terminal_cmd_contains(buf, "opencode attach")
+            return terminal_utils.snacks_terminal_cmd_starts_with(buf, "opencode")
           end,
           size = { width = 0.35 },
           title = "Opencode",
