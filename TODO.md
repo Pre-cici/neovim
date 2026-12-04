@@ -6,4 +6,4 @@
 
 - [ ] surround
 
-- [ ] [[./lua/plugins/debug.lua]]
+- [ ] ./lua/plugins/debug.lua

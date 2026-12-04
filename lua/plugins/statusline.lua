@@ -46,6 +46,13 @@ return {
           OpenCode,
           lib.component.nav { percentage = false },
         },
+
+        tabline = lib.heirline.make_tablist {
+          provider = lib.provider.tabnr(),
+          hl = function(self)
+            return lib.hl.get_attributes(lib.heirline.tab_type(self, 'tab'), true)
+          end,
+        },
       }
     end,
     config = function(_, opts)

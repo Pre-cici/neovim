@@ -61,6 +61,10 @@ keymap.set("n", "<leader>tt", function()
   Snacks.terminal.toggle(nil, { win = { relative = "win", position = "bottom", b = { edgy_disable = true } } })
 end, { desc = "Toggle Terminal" })
 
+keymap.set("n", "<leader>tf", function()
+  Snacks.terminal.toggle(nil, { count = 2, win = { style = "float", border = "rounded", b = { edgy_disable = true } } })
+end, { desc = "Toggle Float Terminal" })
+
 -- tabs
 keymap.set("n", "<leader><tab>l", "<cmd>tablast<cr>", { desc = "Last Tab" })
 keymap.set("n", "<leader><tab>o", "<cmd>tabonly<cr>", { desc = "Close Other Tabs" })

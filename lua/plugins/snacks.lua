@@ -29,7 +29,7 @@ return {
       scope = { enabled = true },
       scroll = { enabled = true },
       notifier = { enabled = false },
-      input = { enabled = true },
+      input = { enabled = false },
     },
   },
 }

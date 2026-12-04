@@ -203,7 +203,7 @@ return {
     opts = {
       indent = {
         indent = { char = "" },
-        animate = { enabled = false },
+        animate = { enabled = true },
         scope = { char = "│", only_current = true },
         chunk = {
           enabled = true,
@@ -274,21 +274,27 @@ return {
       "rcarriga/nvim-notify",
     },
     opts = function()
-      local enable_conceal = false -- Hide command text if true
       return {
-        cmdline = {
-          view = "cmdline", -- The kind of popup used for :
-          format = {
-            cmdline = { icon = "", conceal = enable_conceal },
-            search_down = { conceal = enable_conceal },
-            search_up = { conceal = enable_conceal },
-            filter = { conceal = enable_conceal },
-            lua = { conceal = enable_conceal },
-            help = { conceal = enable_conceal },
-            input = { conceal = enable_conceal },
-          },
-        },
+        -- cmdline = {
+        --   view = "cmdline_popup", -- The kind of popup used for :
+        --   format = {
+        --     -- cmdline = { icon = "", conceal = false },
+        --     -- search_down = { conceal = false },
+        --     -- search_up = { conceal = false },
+        --     -- filter = { conceal = false },
+        --     -- lua = { conceal = false },
+        --     -- help = { conceal = false },
+        --     -- input = { conceal = false },
+        --   },
+        -- },
         routes = {
+          {
+            filter = {
+              event = "msg_show",
+              kind = "confirm",
+            },
+            view = "cmdline",
+          },
           {
             filter = {
               event = "msg_show",
@@ -300,13 +306,19 @@ return {
             },
             view = "mini",
           },
+          {
+            filter = {
+              event = "msg_show",
+              find = "lines",
+            },
+            opts = { skip = true },
+          },
         },
 
-        messages = {
-          enabled = true,
-          view = "mini",
+        presets = {
+          bottom_search = true,
+          long_message_to_split = true,
         },
-
         lsp = {
           hover = { enabled = false },
           signature = { enabled = false },
@@ -322,7 +334,7 @@ return {
       { '<leader>nl', function() require('noice').cmd 'last' end, desc = 'Noice Last Message', },
       { '<leader>nn', function() require('noice').cmd 'all' end, desc = 'Noice All', },
       { '<leader>nd', function() require('noice').cmd 'dismiss' end, desc = 'Dismiss All', },
-      { '<leader>nm', ':messages <CR>', desc = 'Messages', },
+      { '<leader>nm', '<cmd>messages<CR>', desc = 'Messages', },
     },
     config = function(_, opts)
       -- HACK: noice shows messages from before it was enabled,
@@ -331,7 +343,32 @@ return {
       if vim.o.filetype == "lazy" then
         vim.cmd([[messages clear]])
       end
+      local ui = require("noice.ui")
+      local get_handler = ui.get_handler
+
+      ui.get_handler = function(event, ...)
+        if event == "restart" then
+          return
+        end
+
+        return get_handler(event, ...)
+      end
+
       require("noice").setup(opts)
+
+      -- Always refresh confirm messages
+      local Msg = require("noice.ui.msg")
+      local State = require("noice.ui.state")
+
+      local original_on_confirm = Msg.on_confirm
+
+      Msg.on_confirm = function(event, kind, content)
+        if kind == "confirm" then
+          State.clear(event)
+        end
+
+        return original_on_confirm(event, kind, content)
+      end
     end,
   },
 
